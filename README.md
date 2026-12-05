@@ -285,6 +285,39 @@ Un pedido solo puede cancelarse mientras está en `PENDIENTE_VALIDACION`. El bac
 el stock **una sola vez**, retira el pedido de las listas activas y conserva el registro de la
 cancelación. La devolución contempla incluso productos retirados del catálogo.
 
+Pantallas desarrolladas
+
+Acceso y comunes
+
+BienvenidaScreen
+LoginScreen
+RegistroScreen
+PerfilScreen
+PermisosPerfilScreen
+MapaScreen
+
+Perfil Cliente
+
+HomeCliente
+CatalogoClienteScreen
+DetalleProductoClienteScreen
+CarroScreen
+ConfirmacionPedidoScreen
+HistorialScreen
+
+Perfil Administrador
+
+HomeAdmin
+CatalogoScreen
+InventarioScreen
+AgregarProductoScreen
+EditarProductoScreen
+DetalleProductoAdminScreen
+MovimientoInventarioScreen
+QrProductoScreen
+EscanerScreen
+PrepararPedidoScreen
+
 ---
 
 ## 7. Microservicios y endpoints
