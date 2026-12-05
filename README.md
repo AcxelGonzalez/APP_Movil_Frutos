@@ -77,10 +77,10 @@ el servidor, en el momento en que se registra la compra.
 
 ## 2. Integrantes
 
-- **Acxel González**
-- **Kerly Dugarte**
-- **Marco Carrasco**
-- **Fabián Cornejo**
+- **Acxel González - 18.698.711-K**
+- **Kerly Dugarte - 27.242.493-4**
+- **Marco Carrasco - 21.513.236-6**
+- **Fabián Cornejo - 22.361.569-4**
 
 El trabajo se repartió por pantalla desde el inicio del proyecto y se integró mediante ramas
 separadas por persona.
