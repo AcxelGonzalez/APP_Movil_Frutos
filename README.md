@@ -286,7 +286,7 @@ el stock **una sola vez**, retira el pedido de las listas activas y conserva el 
 cancelación. La devolución contempla incluso productos retirados del catálogo.
 
 
-Pantallas desarrolladas
+### Pantallas desarrolladas
 
 Acceso y comunes
 
