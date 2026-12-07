@@ -1,0 +1,9 @@
+// Solo el identificador de la copia de pruebas; no modifica fuentes ni Gradle versionado.
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+            dsl.defaultConfig.applicationId = 'com.example.oyl_fs.qa'
+            dsl.defaultConfig.testApplicationId = 'com.example.oyl_fs.qa.test'
+        }
+    }
+}

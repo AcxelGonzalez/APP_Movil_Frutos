@@ -109,7 +109,7 @@ separadas por persona.
 
 | Componente | Versión |
 |---|---|
-| Framework | Spring Boot 4.1.2 |
+| Framework | Spring Boot 4.1.2 en productos; 4.2.0 en pedidos y usuarios |
 | Lenguaje | Java 25 |
 | Base de datos | PostgreSQL 17 |
 | Contenedores | Docker · Docker Compose |
@@ -195,10 +195,12 @@ servicios disponibles.
 
 ### Seguridad
 
-- **Login y registro son públicos.** El resto de las APIs exige un token JWT `Bearer` y
-  autorización por rol o por propietario del recurso.
-- Las contraseñas se cifran con **BCrypt** antes de guardarse. Al iniciar sesión no se
-  comparan contraseñas: se vuelve a aplicar el algoritmo y se comparan los resultados.
+- **Login y registro son públicos.** Las rutas de usuario requieren JWT `Bearer` y
+  autorización por rol o propietario. Las rutas internas de inventario requieren
+  `X-Oyl-Service-Token`, que se utiliza entre microservicios y nunca se incorpora a Android.
+- Las contraseñas se almacenan como **hash BCrypt con sal**. En el login,
+  `BCryptPasswordEncoder.matches` verifica la contraseña recibida contra el hash guardado;
+  no se descifra la contraseña ni se guarda el texto original.
 - La contraseña **nunca** aparece en las respuestas del servidor, y la app no la conserva.
 - El registro público siempre crea usuarios con rol `CLIENTE`. Aunque una petición incluya
   `"rol": "ADMIN"`, el servidor la ignora.
@@ -269,6 +271,41 @@ servicios disponibles.
 - Preparación por escáner: cada lectura válida acredita una unidad
 - Avance del pedido por sus estados hasta la entrega
 
+### Pantallas y vistas desarrolladas
+
+Cada fila corresponde a una pantalla o vista funcional. Comprobante, recuperación,
+avisos y datos personales reutilizan los componentes indicados; no se cuentan como
+Activities independientes. «Ambos» significa administrador y cliente.
+
+| N.º | Pantalla o vista | Perfil | Función | Código |
+|---|---|---|---|---|
+| 1 | Bienvenida | Ambos | Marca y acceso al inicio de sesión | [BienvenidaScreen.kt](app/src/main/java/com/example/oyl_fs/screens/BienvenidaScreen.kt) |
+| 2 | Registro de cliente | Cliente | Crear cuenta con validaciones por campo | [RegistroScreen.kt](app/src/main/java/com/example/oyl_fs/screens/RegistroScreen.kt) |
+| 3 | Inicio de sesión | Ambos | Autenticar alias y contraseña contra el servidor | [LoginScreen.kt](app/src/main/java/com/example/oyl_fs/screens/LoginScreen.kt) |
+| 4 | Inicio del cliente | Cliente | Accesos a catálogo, mapa, QR, pedidos y perfil | [HomeCliente.kt](app/src/main/java/com/example/oyl_fs/screens/HomeCliente.kt) |
+| 5 | Inicio del administrador | Administrador | Resumen de pedidos, inventario y avisos locales | [HomeAdmin.kt](app/src/main/java/com/example/oyl_fs/screens/HomeAdmin.kt) |
+| 6 | Mapa de puntos de retiro | Ambos | Consultar ubicaciones, dirección y horarios de demostración | [MapaScreen.kt](app/src/main/java/com/example/oyl_fs/screens/MapaScreen.kt) |
+| 7 | Catálogo del cliente | Cliente | Buscar y filtrar productos disponibles | [CatalogoClienteScreen.kt](app/src/main/java/com/example/oyl_fs/screens/CatalogoClienteScreen.kt) |
+| 8 | Catálogo del administrador | Administrador | Consultar fichas y acceder a su gestión | [CatalogoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/CatalogoScreen.kt) |
+| 9 | Detalle de producto del cliente | Cliente | Consultar ficha, elegir cantidad y añadir al carrito | [DetalleProductoClienteScreen.kt](app/src/main/java/com/example/oyl_fs/screens/DetalleProductoClienteScreen.kt) |
+| 10 | Detalle de producto del administrador | Administrador | Consultar ficha y acceder a edición y QR | [DetalleProductoAdminScreen.kt](app/src/main/java/com/example/oyl_fs/screens/DetalleProductoAdminScreen.kt) |
+| 11 | Escáner de productos | Ambos | Leer un QR y abrir el producto correspondiente | [EscanerScreen.kt](app/src/main/java/com/example/oyl_fs/screens/EscanerScreen.kt) |
+| 12 | Carrito | Cliente | Modificar cantidades y conservar la selección por usuario | [CarroScreen.kt](app/src/main/java/com/example/oyl_fs/screens/CarroScreen.kt) |
+| 13 | Confirmación de pedido | Cliente | Validar contacto, domicilio o punto de retiro antes del envío | [ConfirmacionPedidoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/ConfirmacionPedidoScreen.kt) |
+| 14 | Comprobante y recuperación de compra | Cliente | Mostrar el pedido o consultar/continuar la misma intención; vistas del flujo de compra | [CarroScreen.kt](app/src/main/java/com/example/oyl_fs/screens/CarroScreen.kt) |
+| 15 | Alta de producto | Administrador | Crear ficha con foto de cámara o archivo seleccionado | [AgregarProductoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/AgregarProductoScreen.kt) |
+| 16 | Edición de producto | Administrador | Actualizar ficha y fotografía conservando existencias | [EditarProductoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/EditarProductoScreen.kt) |
+| 17 | Inventario | Administrador | Consultar existencias y stock bajo | [InventarioScreen.kt](app/src/main/java/com/example/oyl_fs/screens/InventarioScreen.kt) |
+| 18 | Movimiento de inventario | Administrador | Registrar entradas/salidas y recuperar un resultado incierto | [MovimientoInventarioScreen.kt](app/src/main/java/com/example/oyl_fs/screens/MovimientoInventarioScreen.kt) |
+| 19 | QR del producto | Administrador | Mostrar el código del producto para escanearlo | [QrProductoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/QrProductoScreen.kt) |
+| 20 | Historial y gestión de pedidos | Ambos | Ver pedidos según propietario/rol, detalle, estados y cancelación | [HistorialScreen.kt](app/src/main/java/com/example/oyl_fs/screens/HistorialScreen.kt) |
+| 21 | Preparación de pedido | Administrador | Acreditar unidades mediante QR y confirmar la preparación | [PrepararPedidoScreen.kt](app/src/main/java/com/example/oyl_fs/screens/PrepararPedidoScreen.kt) |
+| 22 | Avisos locales del administrador | Administrador | Dialogo con pedidos pendientes y stock bajo; navegación y lectura local | [HomeAdmin.kt](app/src/main/java/com/example/oyl_fs/screens/HomeAdmin.kt) |
+| 23 | Perfil | Ambos | Consultar cuenta, avatar, permisos y cerrar sesión | [PerfilScreen.kt](app/src/main/java/com/example/oyl_fs/screens/PerfilScreen.kt) |
+| 24 | Datos personales | Ambos | Vista de datos de la cuenta y complementos locales | [PerfilScreen.kt](app/src/main/java/com/example/oyl_fs/screens/PerfilScreen.kt) |
+| 25 | Edición de perfil | Ambos | Validar y guardar contacto remoto y complementos locales | [PerfilScreen.kt](app/src/main/java/com/example/oyl_fs/screens/PerfilScreen.kt) |
+| 26 | Permisos del dispositivo | Ambos | Consultar uso de cámara y ubicación y abrir ajustes | [PermisosPerfilScreen.kt](app/src/main/java/com/example/oyl_fs/screens/PermisosPerfilScreen.kt) |
+
 ### Ciclo de vida de un pedido
 
 ```
@@ -323,8 +360,11 @@ Perfil Administrador
 
 ## 7. Microservicios y endpoints
 
-Salvo el registro y el inicio de sesión, todos los endpoints requieren cabecera
-`Authorization: Bearer <token>`.
+Login y registro son públicos. Las operaciones de usuario requieren
+`Authorization: Bearer <token>` con el rol/propietario correspondiente.
+`compras-stock`, `devoluciones-stock` y el PATCH de stock son internos y utilizan
+`X-Oyl-Service-Token`; no son acciones directas de Android ni de un JWT de administrador.
+GET de producto por ID también admite el servicio interno autorizado.
 
 ### ms-productos — puerto 8081
 
@@ -335,15 +375,15 @@ Salvo el registro y el inicio de sesión, todos los endpoints requieren cabecera
 | `GET` | `/api/productos/stock-bajo` | Productos bajo el umbral |
 | `POST` | `/api/productos` | Crea un producto |
 | `PUT` | `/api/productos/{id}` | Edita un producto |
-| `PATCH` | `/api/productos/{id}/stock` | Ajusta el stock |
+| `PATCH` | `/api/productos/{id}/stock` | Interno; compatibilidad. El administrador usa movimientos-stock |
 | `DELETE` | `/api/productos/{id}` | Retira un producto |
 | `POST` | `/api/productos/con-foto` | Crea un producto con fotografía |
 | `PUT` | `/api/productos/{id}/con-foto` | Edita un producto con fotografía |
 | `GET` | `/api/productos/{id}/foto/{version}` | Descarga la fotografía |
 | `POST` | `/api/productos/movimientos-stock/{clave}` | Registra entrada o salida |
 | `GET` | `/api/productos/movimientos-stock/{clave}` | Consulta un movimiento anterior |
-| `POST` | `/api/productos/compras-stock` | Descuenta stock por una compra |
-| `POST` | `/api/productos/devoluciones-stock` | Devuelve stock por una cancelación |
+| `POST` | `/api/productos/compras-stock` | Solo servicio interno; descuento idempotente de una compra |
+| `POST` | `/api/productos/devoluciones-stock` | Solo servicio interno; devolución idempotente |
 
 ### ms-pedidos — puerto 8082
 
@@ -357,7 +397,7 @@ Salvo el registro y el inicio de sesión, todos los endpoints requieren cabecera
 | `PATCH` | `/api/pedidos/{id}/estado` | Avanza al siguiente estado |
 | `POST` | `/api/pedidos/{id}/cancelacion` | Cancela y devuelve el stock |
 | `GET` | `/api/pedidos/{id}/cancelacion` | Consulta una cancelación anterior |
-| `DELETE` | `/api/pedidos/{id}` | Elimina un pedido |
+| `DELETE` | `/api/pedidos/{id}` | Compatibilidad; solicita la misma cancelación durable, solo si procede |
 
 ### ms-usuarios — puerto 8083
 
@@ -372,6 +412,16 @@ Salvo el registro y el inicio de sesión, todos los endpoints requieren cabecera
 
 > Un `401` al abrir un endpoint en el navegador **no significa que el servicio esté caído**:
 > significa que requiere autenticación.
+
+---
+
+### Probar los contratos con Postman
+
+La [colección del backend](https://github.com/fabcornejom/OYL-Backend/blob/main/oyl_backend.postman_collection.json)
+incluye los 29 métodos HTTP y logins separados por rol. Ejecuta primero los logins,
+utiliza identificadores de prueba y conserva la misma clave para consultar o continuar
+compras y movimientos. La carpeta interna requiere una credencial de servicio local y
+no debe ejecutarse como si perteneciera al cliente Android. No exportar tokens reales.
 
 ---
 
@@ -485,7 +535,7 @@ eligiendo la versión de tu procesador (Apple Silicon o Intel).
 ### 8.3 Levantar el backend
 
 ```bash
-git clone https://github.com/fabcornejom/OYL-Backend.git
+git clone --branch main https://github.com/fabcornejom/OYL-Backend.git
 cd OYL-Backend
 java tools/PrepararSeguridad.java
 docker compose up -d --build
@@ -499,8 +549,7 @@ docker compose up -d --build
 > Si no tienes Java instalado, la herramienta puede ejecutarse dentro de un contenedor:
 >
 > ```bash
-> docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/workspace" -w /workspace \
->   eclipse-temurin:25-jdk java tools/PrepararSeguridad.java
+> docker run --rm -v "${PWD}:/workspace" -w /workspace eclipse-temurin:25-jdk java tools/PrepararSeguridad.java
 > ```
 >
 > Genera `.oyl-secrets/` con la clave privada que firma los tokens, la pública que los
@@ -529,6 +578,26 @@ El comando levanta **cuatro contenedores**:
 docker compose ps
 ```
 
+**Completar el esquema antes de usar inventario.** El arranque crea tablas con Hibernate y
+carga las semillas, pero no aplica las tres migraciones manuales. En una instalación nueva,
+espera a que los microservicios creen las tablas y después ejecuta, desde el backend:
+
+```powershell
+docker compose stop ms-pedidos ms-productos ms-usuarios
+Get-Content -Raw docker/migraciones/20261124_usuarios_unicidad.sql | docker compose exec -T postgres psql -X -U postgres -d oyl_usuarios -v ON_ERROR_STOP=1
+if ($LASTEXITCODE -ne 0) { throw 'Detener: revisar migración de usuarios' }
+Get-Content -Raw docker/migraciones/20261124_productos_unicidad.sql | docker compose exec -T postgres psql -X -U postgres -d oyl_productos -v ON_ERROR_STOP=1
+if ($LASTEXITCODE -ne 0) { throw 'Detener: revisar migración de productos' }
+Get-Content -Raw docker/migraciones/20261124_movimientos_stock.sql | docker compose exec -T postgres psql -X -U postgres -d oyl_productos -v ON_ERROR_STOP=1
+if ($LASTEXITCODE -ne 0) { throw 'Detener: revisar migración de movimientos' }
+docker compose up -d
+```
+
+En una base existente, **respaldar y comprobar primero cuáles se aplicaron**. No repetir
+indiscriminadamente estos scripts ni borrar el volumen para evitar un error. El procedimiento
+de revisión, consultas y respaldo está en
+[Migraciones y actualización del backend](https://github.com/fabcornejom/OYL-Backend/blob/main/README.md#migraciones-y-actualización).
+
 **Comprobar que responden:**
 
 ```bash
@@ -545,8 +614,8 @@ adicionales, consulta el [README del backend](https://github.com/fabcornejom/OYL
 **Detener:**
 
 ```bash
-docker compose down        # conserva los datos
-docker compose down -v     # borra la base y vuelve al estado inicial
+docker compose stop       # detiene conservando contenedores y datos
+# docker compose down retira contenedores/red y conserva el volumen nombrado
 ```
 
 ---
@@ -554,7 +623,7 @@ docker compose down -v     # borra la base y vuelve al estado inicial
 ### 8.4 Ejecutar la aplicación
 
 ```bash
-git clone https://github.com/AcxelGonzalez/APP_Movil_Frutos.git
+git clone --branch main https://github.com/AcxelGonzalez/APP_Movil_Frutos.git
 ```
 
 1. Abre la carpeta en **Android Studio**.
@@ -581,6 +650,10 @@ host, **sin puerto, ruta ni barra final**: Retrofit añade cada puerto.
 `localhost`, porque para el emulador `localhost` es él mismo.
 
 Para el emulador no hay que hacer nada: ese es el valor por omisión.
+
+El APK publicado en `entrega/app-release.apk` tiene host **`http://127.0.0.1`** y
+requiere los tres túneles USB. Una compilación sin `-PoylBackendHost` usa
+`http://10.0.2.2` para emulador. La firma válida no cambia la dirección incorporada.
 
 Para un **teléfono por USB**:
 
@@ -779,8 +852,8 @@ La tarea de verificación **falla si la cobertura de líneas baja del 80 %**.
 | Cobertura XML | `app/build/reports/jacoco/jacocoDebugUnitTestReport/jacocoDebugUnitTestReport.xml` |
 | Lint | `app/build/reports/lint-results-debug.html` |
 
-**Última ejecución registrada (24-11-2026):** 242 pruebas aprobadas, sin fallos ni omisiones.
-**3.202 de 3.921 líneas, 81,66 %**, por encima del umbral. Lint: 0 errores y 41 advertencias.
+**Última ejecución registrada (05-12-2026, código de `main`):** 242 pruebas aprobadas, sin fallos ni omisiones.
+**3.202 de 3.921 líneas, 81,66 %**, por encima del umbral. Lint: 0 errores y 31 advertencias.
 
 > Estas cifras corresponden a una ejecución concreta. Después de cambiar código hay que
 > regenerarlas.
@@ -799,6 +872,36 @@ Requieren un emulador o teléfono con la pantalla desbloqueada.
 No se suman a la cobertura: JaCoCo mide la ejecución en la máquina virtual de Java, y estas
 corren dentro del dispositivo.
 
+### Validación de cierre y variante QA
+
+El 05-12-2026 pasaron 82 pruebas instrumentadas en Samsung. Por separado pasaron los dos
+flujos reales de `ValidacionFuncionalRealTest`, la foto con cámara, la selección de una imagen
+sintética y la descarga de esa foto desde otro Android (emulador). Se comprobaron registro,
+compra, cancelación, preparación con QR físico y entrega, además de movimientos recuperables.
+Doce comprobaciones HTTP adicionales cubrieron autorización, compras concurrentes de la
+última unidad, repetición, cancelación única y recuperación tras perder la respuesta TCP.
+Estas comprobaciones funcionales no se contabilizan como pruebas unitarias del backend.
+
+Se usaron bases nuevas y `com.example.oyl_fs.qa`, conservando la aplicación original. Para
+compilar esa copia sin cambiar el identificador de producción:
+
+```powershell
+.\gradlew.bat --init-script tools/qa-application.init.gradle assembleDebug assembleDebugAndroidTest -PoylBackendHost=http://127.0.0.1
+adb -s SERIAL install -r -t app/build/outputs/apk/debug/app-debug.apk
+adb -s SERIAL install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+```
+
+Sustituir `SERIAL` y preparar los tres túneles hacia los puertos del **backend aislado**.
+Los túneles son del dispositivo completo: restaurarlos al terminar antes de abrir la app original.
+Las pruebas con servidor son opt-in; no habilitarlas contra una base compartida. Los tests
+`RecursosNativosRealTest` y `FotoRemotaSegundoAndroidTest` requieren
+`recursosNativosReales=true`, `qaFotoProductoId` y `qaId`: el producto debe tener código
+`qaId` en mayúsculas seguido de `-E`, creado previamente por la validación funcional.
+La cámara requiere que una persona tome y acepte únicamente una foto sintética; el selector
+debe elegir exclusivamente la imagen de demostración. El test del segundo Android solo lee.
+Estas pruebas comprueban los contratos nativos y la publicación de la foto; no sustituyen
+un recorrido manual completo de todos los formularios de alta y edición.
+
 ---
 
 ## 11. Firma digital
@@ -807,7 +910,8 @@ La aplicación se firma con un almacén de claves propio, en `keystore/oyl.jks`.
 
 ### Para qué sirve
 
-Una aplicación sin firmar no puede instalarse fuera del modo desarrollador. La firma cumple
+Todo APK instalable necesita una firma, incluida la variante debug que Gradle firma
+automáticamente con su clave de depuración. La firma release del proyecto cumple
 dos funciones:
 
 - **Identifica el origen.** Android verifica la firma al instalar. Si alguien modifica el APK
@@ -980,9 +1084,11 @@ queda fuera, por decisión del equipo o por el alcance académico:
 - **Sin pasarela de pago ni despacho real.**
 - **HTTP sin TLS**, propio del entorno académico.
 - Las listas se actualizan por consulta, **sin sincronización automática entre dispositivos**.
-- Permanecen **41 advertencias de lint**, ninguna de ellas un error.
-- Pendientes de comprobar: instalación completa en un entorno limpio, uso concurrente desde
-  dos teléfonos y corte real de conexión durante un envío.
+- Permanecen **31 advertencias de lint**, ninguna de ellas un error.
+- Instalación limpia validada en bases QA nuevas. La concurrencia se comprobó con dos
+  clientes HTTP y la pérdida de respuesta mediante corte TCP tras enviar la solicitud.
+  La foto se publicó desde Samsung y se descargó desde un emulador. No se presenta esto
+  como dos teléfonos físicos comprando simultáneamente ni como extracción del cable USB.
 
 El RUT, el apellido complementario y los datos de contacto o punto de retiro acordados al
 comprar se guardan **solo en el teléfono**, no en el servidor. El avatar también.
